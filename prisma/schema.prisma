@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Model cho sản phẩm tài khoản premium
+model Product {
+  id          String   @id @default(cuid())
+  name        String   // Tên sản phẩm (GPT, Grok, CapCut, Canva, Veo3)
+  description String   // Mô tả chi tiết
+  price       Decimal  @db.Decimal(10, 2) // Giá bán
+  category    String   // Loại tài khoản (AI, Design, Video, etc.)
+  imageUrl    String?  // URL hình ảnh sản phẩm
+  features    String[] // Danh sách tính năng
+  isActive    Boolean  @default(true) // Trạng thái hoạt động
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  orders      Order[]
+
+  @@map("products")
+}
+
+// Model cho đơn hàng
+model Order {
+  id        String   @id @default(cuid())
+  email     String   // Email khách hàng
+  productId String   // ID sản phẩm
+  status    String   @default("pending") // pending, completed, failed, cancelled
+  createdAt DateTime @default(now())
+
+  // Relations
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("orders")
+}
+
+// Model cho feedback/contact (optional)
+model Contact {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  status    String   @default("new") // new, read, replied
+  createdAt DateTime @default(now())
+
+  @@map("contacts")
+}
+
+// Model cho analytics/tracking (optional)
+model PageView {
+  id        String   @id @default(cuid())
+  page      String   // Trang được xem
+  userAgent String?  // User agent
+  ip        String?  // IP address (hashed)
+  referrer  String?  // Referrer URL
+  createdAt DateTime @default(now())
+
+  @@map("page_views")
+}
